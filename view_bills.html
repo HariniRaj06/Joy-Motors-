@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View and manage service bills - Auto Service Management System">
+    <meta name="theme-color" content="#2c3e50">
+    <title>View Bills - Service Management System</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="style.css" as="style">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.13/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        window.jsPDF = window.jspdf.jsPDF;
+    </script>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Loading Bills...</p>
+    </div>
+
+    <div class="container">
+        <nav class="sidebar" id="sidebar">
+            
+            <div class="logo">
+                <img src="JOY.png" alt="Joy Motors Logo" class="logo-img" style="width: 50px; height: auto;">
+                <span>Joy Motors</span>
+            </div>
+
+            <ul class="nav-links">
+                <li>
+                    <a href="index1.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create_bill.html">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Create Bill</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="view_bills.html">
+                        <i class="fas fa-file-invoice"></i>
+                        <span>View Bills</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header>
+                <div class="header-left">
+                    <h1>View Bills</h1>
+                </div>
+            </header>
+
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="summary-card">
+                    
+                    <div class="summary-info">
+                        <h3>Total Bills</h3>
+                        <p id="totalBills">0</p>
+                    </div>
+                </div>
+               
+            </div>
+
+            <!-- Search Filters -->
+            <div class="filters-section">
+                <div class="search-filters">
+                    <div class="search-group">
+                        <input type="text" id="unifiedSearch" placeholder="Search by customer name, vehicle number, or date..." class="unified-search">
+                        <span class="search-icon">&#128269;</span>
+                    </div>
+                    
+                    <div class="date-filter-group">
+                        <select id="dateFilterType" class="date-filter-select" title="Select date filter">
+                            <option value="all">All Dates</option>
+                            <option value="today">Today</option>
+                            <option value="yesterday">Yesterday</option>
+                            <option value="thisWeek">This Week</option>
+                            <option value="lastWeek">Last Week</option>
+                            <option value="thisMonth">This Month</option>
+                            <option value="lastMonth">Last Month</option>
+                            <option value="thisYear">This Year</option>
+                            <option value="lastYear">Last Year</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                        
+                        <div id="customDateRange" class="custom-date-range" style="display: none;">
+                            <input type="date" id="startDate" class="date-input" placeholder="Start Date">
+                            <span class="date-separator">to</span>
+                            <input type="date" id="endDate" class="date-input" placeholder="End Date">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="search-results-info">
+                    <span id="resultsCount" class="results-count">Showing all bills</span>
+                </div>
+            </div>
+            <div class="search-container">
+  <input 
+    type="text" 
+    id="searchInput" 
+    class="form-control" 
+    placeholder="🔍 Search bills by customer name, vehicle number, or date..."
+  >
+</div>
+
+
+            <!-- Bills Table -->
+            <div class="table-container">
+                <table class="min-w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 border-b text-left font-medium text-gray-700">ID</th>
+                            <th class="px-4 py-3 border-b text-left font-medium text-gray-700">Date</th>
+                            <th class="px-4 py-3 border-b text-left font-medium text-gray-700">Customer Name</th>
+                            <th class="px-4 py-3 border-b text-left font-medium text-gray-700">Vehicle Number</th>
+                            <th class="px-4 py-3 border-b text-left font-medium text-gray-700">Model</th>
+                            <th class="px-4 py-3 border-b text-left font-medium text-gray-700">Kilometer</th>
+                            <th class="px-4 py-3 border-b text-right font-medium text-gray-700">Discount</th>
+                            <th class="px-4 py-3 border-b text-right font-medium text-gray-700">Labor Charges</th>
+                            <th class="px-4 py-3 border-b text-right font-medium text-gray-700">Product Cost</th>
+                            <th class="px-4 py-3 border-b text-right font-medium text-gray-700">Total Amount</th>
+                            <th class="px-4 py-3 border-b text-right font-medium text-gray-700">Remarks</th>
+                            <th class="px-4 py-3 border-b text-right font-medium text-gray-700">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="billsTableBody">
+                        <!-- Bills will be inserted here -->
+                    </tbody>
+                </table>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <i class="fas fa-file-invoice"></i>
+                    <h3>No Bills Found</h3>
+                    <p>Try adjusting your search filters or create a new bill</p>
+                    <a href="create_bill.html" class="btn btn-primary">Create New Bill</a>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button class="btn btn-secondary" onclick="previousPage()" id="prevBtn">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span id="pageInfo">Page 1 of 1</span>
+                <button class="btn btn-secondary" onclick="nextPage()" id="nextBtn">
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal hidden" id="editModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Edit Bill</h2>
+                    <span class="close">&times;</span>
+                </div>
+                <form id="editBillForm">
+                    <input type="hidden" id="editBillId">
+                    <div class="form-group">
+                        <label for="editCustomerName">Customer Name</label>
+                        <input type="text" id="editCustomerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editDate">Date</label>
+                        <input type="date" id="editDate" name="editDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editVehicleNumber">Vehicle Number</label>
+                        <input type="text" id="editVehicleNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editModel">Vehicle Model</label>
+                        <input type="text" id="editModel" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editKilometer">Kilometer</label>
+                        <input type="number" id="editKilometer" required min="0" step="0.01">
+                    </div>
+                    <div class="form-group mt-4">
+                        <label class="font-semibold">Products</label>
+                        <div class="table-responsive">
+                            <table id="editProductTable" class="table">
+                                <thead>
+                                    <tr>
+                                        <th>No.</th>
+                                        <th>Particulars</th>
+                                        <th>Quantity</th>
+                                        <th>Price</th>
+                                        <th>Total</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Product rows will be dynamically added here -->
+                                </tbody>
+                            </table>
+                            <button type="button" id="editAddRow" class="btn btn-primary mt-2">
+                                Add Product Row
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group mt-4">
+                        <label class="font-semibold">Labor Charges</label>
+                        <div class="table-responsive">
+                            <table id="editLaborTable" class="table">
+                                <thead>
+                                    <tr>
+                                        <th>No.</th>
+                                        <th>Particulars</th>
+                                        <th>Price</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Labor rows will be dynamically added here -->
+                                </tbody>
+                            </table>
+                            <button type="button" id="editAddLaborRow" class="btn btn-primary mt-2">
+                                Add Labor Row
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editServiceCharges">Product Cost (₹)</label>
+                        <input type="number" id="editServiceCharges" required min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="editLaborCharges">Labor Charges (₹)</label>
+                        <input type="number" 
+                               id="editLaborCharges" 
+                               class="form-control"
+                               required 
+                               min="0" 
+                               step="0.01"
+                               readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editDiscount">Discount (₹)</label>
+                        <input type="number" id="editDiscount" required min="0" step="0.01">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editTotalAmount">Total Amount (₹)</label>
+                        <input type="number" id="editTotalAmount" required min="0" step="0.01" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="editRemarks">Remarks</label>
+                        <textarea id="editRemarks"></textarea>
+                    </div>
+
+                    
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <!-- Delete Modal -->
+    <div id="deleteModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Confirm Deletion</h2>
+            <p>Are you sure you want to delete this bill?</p>
+            <div class="modal-actions">
+                <button onclick="confirmDelete()" class="btn btn-danger">Delete</button>
+                <button onclick="closeDeleteModal()" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <script src="script.js"></script>
+
+    <!-- Hidden fields to sync with script.js expected IDs -->
+    <input type="hidden" id="discount" name="discount" value="0">
+    <input type="hidden" id="grandTotal" name="grandTotal" value="0">
+    <input type="hidden" id="serviceCost" name="serviceCost" value="0">
+
+    <!-- ✅ Hidden alias form so script.js finds #editForm -->
+    <form id="editForm" style="display:none;"></form>
+
+    <!-- ✅ Hidden placeholder tables so script.js doesn't throw null.querySelector -->
+    <div style="display:none;">
+      <table id="productTable"><tbody></tbody></table>
+      <table id="laborTable"><tbody></tbody></table>
+      <table id="outsideLatheTable"><tbody></tbody></table>
+      <table id="tinkerPaintTable"><tbody></tbody></table>
+    </div>
+</body>
+</html>

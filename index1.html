@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Auto Service Management System Dashboard">
+    <meta name="theme-color" content="#000305FF">
+    <title>Service Management System</title>
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="style.css" as="style">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Add refresh functionality
+        document.getElementById('refreshBtn').addEventListener('click', async function() {
+            showLoading();
+            await initializeDashboard();
+            hideLoading();
+        });
+    </script>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Loading Dashboard...</p>
+    </div>
+
+    
+    
+
+    <div class="container">
+        <nav class="sidebar" id="sidebar">
+            <div class="logo">
+                <img src="JOY.png" alt="Joy Motors Logo" class="logo-img" style="width: 50px; height: auto;">
+                <span>Joy Motors</span>
+            </div>
+
+            <ul class="nav-links">
+                <li class="active">
+                    <a href="index1.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create_bill.html">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Create Bill</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="view_bills.html">
+                        <i class="fas fa-file-invoice"></i>
+                        <span>View Bills</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header>
+                <div class="header-left">
+                    <h1>Dashboard</h1>
+                    <button class="refresh-btn" id="refreshBtn" title="Refresh Dashboard">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+                
+            </header>
+
+            <!-- Error Message Container -->
+            <div class="error-container" id="errorContainer" style="display: none;">
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Unable to load dashboard data. Please try again.</span>
+                    <button class="retry-btn" id="retryBtn">Retry</button>
+                </div>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card" data-stat-type="revenue">
+                    <div class="stat-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Revenue</h3>
+                        <div class="stat-value">
+                            <!-- Remove the loading-placeholder span -->
+                            <!-- Change class to match the ID used in JavaScript -->
+                            <p id="totalRevenue" class="value">₹0.00</p>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="stat-card" data-stat-type="monthly">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Monthly Revenue</h3>
+                        <div class="stat-value">
+                            <!-- Remove the loading-placeholder span -->
+                            <!-- Change class to match the ID used in JavaScript -->
+                            <p id="monthlyRevenue" class="value">₹0.00</p>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="stat-card" data-stat-type="customers">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Customers</h3>
+                        <div class="stat-value">
+                            <!-- Remove the loading-placeholder span -->
+                            <!-- Change class to match the ID used in JavaScript -->
+                            <p id="totalCustomers" class="value">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Recent Bills</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="recentBillsTable" class="table">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-2">Bill ID</th>
+                                    <th class="px-4 py-2">Date</th>
+                                    <th class="px-4 py-2">Km</th>
+                                    <th class="px-4 py-2">Customer Name</th>
+                                    <th class="px-4 py-2">Vehicle Number</th>
+                                    <th class="px-4 py-2">Total Amount</th>
+                                    <th class="px-4 py-2">Labor Charges</th>
+                                    <th class="px-4 py-2">Product Cost</th>
+                                    <th class="px-4 py-2">Dicount</th>
+                                    <th class="px-4 py-2">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Recent bills will be dynamically inserted here -->
+                            </tbody>
+                        </table>
+                        <div id="recentBillsEmpty" class="text-center py-4" style="display: none;">
+                            <p class="text-muted">No recent bills found</p>
+                        </div>
+                    </div>
+                </div>
+            </div> 
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <script src="script.js"></script>
+<!-- Hidden fields to sync with script.js expected IDs -->
+<input type="hidden" id="discount" name="discount" value="0">
+<input type="hidden" id="grandTotal" name="grandTotal" value="0">
+<input type="hidden" id="serviceCost" name="serviceCost" value="0">
+
+</body>
+</html>

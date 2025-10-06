@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create new service bill - Auto Service Management System">
+    <meta name="theme-color" content="#2c3e50">
+    <title>Create Bill - Service Management System</title>
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="style.css" as="style">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Processing...</p>
+    </div>
+
+    <div class="container">
+        <nav class="sidebar" id="sidebar">
+            <div class="logo">
+                <img src="JOY.png" alt="Joy Motors Logo" class="logo-img" style="width: 50px; height: auto;">
+                <span>Joy Motors</span>
+            </div>
+
+            <ul class="nav-links">
+                <li>
+                    <a href="index1.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="create_bill.html">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Create Bill</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="view_bills.html">
+                        <i class="fas fa-file-invoice"></i>
+                        <span>View Bills</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header>
+                <div class="header-left">
+                    <h1>Create Bill</h1>
+                </div>  
+            </header>
+
+            <!-- Error Message Container-->
+            <div class="error-container" id="errorContainer" style="display: none;">
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="errorText">Error message here</span>
+                    <button class="close-btn" id="closeError">×</button>
+                </div>
+            </div>
+
+            <!-- Success Message Container-->
+            <div class="success-container" id="successContainer" style="display: none;">
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Bill created successfully!</span>
+                    <button class="close-btn" id="closeSuccess">×</button>
+                </div>
+            </div>
+
+            <div class="form-container">
+                <form id="billForm" class="animated-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="date">
+                                <i class="fas fa-calendar"></i> Service Date
+                            </label>
+                            <input 
+                                type="date" 
+                                id="date" 
+                                name="date" 
+                                required
+                                max="31-12-3024"
+                                pattern="\d{2}-\d{2}-\d{4}"
+                                placeholder="dd-mm-yyyy"
+                            >
+                            <span class="error-message"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="customerName">
+                                <i class="fas fa-user"> </i> Customer Name 
+                            </label>
+                            <input 
+                                type="text" 
+                                id="customerName" 
+                                name="customerName" 
+                                required
+                                title="Please enter a valid name"
+                                autocomplete="name"
+                            >
+                            <span class="error-message"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="vehicleNumber">
+                                <i class="fas fa-car"></i> Vehicle Number
+                            </label>
+                            <input 
+                                type="text" 
+                                id="vehicleNumber" 
+                                name="vehicleNumber" 
+                                required
+                                pattern="^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{4}$"
+                                title="Please enter a valid vehicle number (e.g., KA01AB1234)"
+                                autocapitalize="characters"
+                            >
+                            <span class="error-message"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="model">
+                                <i class="fas fa-car-side"></i> Vehicle Model
+                            </label>
+                            <input 
+                                type="text" 
+                                id="model" 
+                                name="model" 
+                                required
+                                list="commonModels"
+                            >
+                            <datalist id="commonModels">
+                                <option value="Toyota Innova">
+                                <option value="Maruti Swift">
+                                <option value="Honda City">
+                                <option value="Hyundai i20">
+                            </datalist>
+                            <span class="error-message"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="km">
+                                <i class="fas fa-tachometer-alt"></i> Kilometers
+                            </label>
+                            <input 
+                                type="number" 
+                                id="km" 
+                                name="km" 
+                                required
+                                min="0"
+                                step="0.01"
+                            >
+                            <span class="error-message"></span>
+                        </div>
+
+                        <!-- Product Table -->
+                        <div class="form-group">
+                            <label for="product">Product Details</label>
+                            <table id="productTable" class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Particulars</th>
+                                        <th>Qty/lt</th>
+                                        <th>Price</th>
+                                        <th>Total</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td><input type="text" class="form-control" name="particulars[]" placeholder="Enter product name"></td>
+                                        <td><input type="number" class="form-control qty" name="quantity[]" placeholder="Qty" min="0.01" step="0.01" value="1"></td>
+                                        <td><input type="number" class="form-control price" name="price[]" placeholder="Price" min="0" step="0.01" value="0"></td>
+                                        <td><input type="text" class="form-control total" name="total[]" readonly value="0"></td>
+                                        <td><button type="button" class="btn btn-danger remove-row">Remove</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button type="button" id="addRow" class="btn btn-primary">Add Row</button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ServiceCost">Total Product Cost</label>
+                            <input type="number" id="serviceCost" class="form-control" readonly value="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="Discount">Discount</label>
+                            <input type="number" id="discount" class="form-control" min="0" step="0.01" value="0" placeholder="Enter discount amount">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="GrandTotal">Product Cost</label>
+                            <input type="number" id="grandTotal" class="form-control" readonly value="0">
+                        </div>
+
+                        <!-- Labour Table -->
+                        <div class="form-group">
+                            <label for="LaborCharges">Labour Charges</label>
+                            <table id="laborTable" class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Particulars</th>
+                                        <th>Price</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td><input type="text" class="form-control" name="laborParticulars[]" placeholder="Labor description" required></td>
+                                        <td><input type="number" class="form-control labor-price" name="laborPrice[]" placeholder="Price" min="0" step="0.01" value="0" required></td>
+                                        <td><button type="button" class="btn btn-danger remove-labor-row">Remove</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <input type="hidden" id="laborCharges" name="laborCharges">
+                            <button type="button" id="addLaborRow" class="btn btn-primary">Add Labor Row</button>
+                        </div>
+
+                        <!-- Outside Work & Lathe Work -->
+                        <div class="form-group">
+                            <label>Outside Work & Lathe Work</label>
+                            <table id="outsideLatheTable" class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Particulars</th>
+                                        <th>Price</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td><input type="text" class="form-control" name="outsideLatheParticulars[]" placeholder="Enter work details"></td>
+                                        <td><input type="number" class="form-control outside-lathe-price" name="outsideLathePrice[]" placeholder="Price" min="0" step="0.01" value="0"></td>
+                                        <td><button type="button" class="btn btn-danger remove-outside-lathe-row">Remove</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                           <input type="hidden" id="outsideLatheCharges" name="outsideLatheCharges">
+                             <button type="button" id="addOutsideLatheRow" class="btn btn-primary">Add Row</button>
+                        </div>
+
+                        <!-- Tinkering & Painting -->
+                        <div class="form-group">
+                            <label>Tinkering & Painting</label>
+                            <table id="tinkerPaintTable" class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Particulars</th>
+                                        <th>Price</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td><input type="text" class="form-control" name="tinkerPaintParticulars[]" placeholder="Enter work details"></td>
+                                        <td><input type="number" class="form-control tinker-paint-price" name="tinkerPaintPrice[]" placeholder="Price" min="0" step="0.01" value="0"></td>
+                                        <td><button type="button" class="btn btn-danger remove-tinker-paint-row">Remove</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <input type="hidden" id="tinkerPaintCharges" name="tinkerPaintCharges">
+
+                            <button type="button" id="addTinkerPaintRow" class="btn btn-primary">Add Row</button>
+                        </div>
+
+                        <!-- Remarks -->
+                        <div class="form-group">
+                            <label for="remarks">Remarks</label>
+                            <textarea id="remarks" class="form-control" rows="4" placeholder="Enter remarks as numbered points (e.g., 1. Item not available)"></textarea>
+                        </div>
+                        
+                    </div>
+
+                    <!-- Totals Section -->
+                    <div class="total-section">
+                        <div class="total-card">
+                            <div class="total-item">
+                                <span>Labor Charges:</span>
+                                <span>₹<span id="displayLaborCharges">0.00</span></span>
+                            </div>
+                            <div class="total-item">
+                                <span>Product Cost:</span>
+                                <span>₹<span id="displayServiceCharges">0.00</span></span>
+                            </div>
+                           <div class="total-item">
+                                <span>Outside Work & Lathe Work:</span>
+                                <span>₹<span id="displayOutsideLatheCharges">0.00</span></span>
+                            </div>
+                           <div class="total-item">
+                                <span>Tinkering & Painting:</span>
+                                <span>₹<span id="displayTinkerPaintCharges">0.00</span></span>
+                            </div>
+                             <div class="total-item">
+                                <span>Discount:</span>
+                                <span>₹<span id="displayDiscount">0.00</span></span>
+                            </div>
+                            <div class="total-divider"></div>
+                            <div class="total-item total-amount">
+                                <span>Total Amount:</span>
+                                <span>₹<span id="totalAmount">0.00</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="btn btn-secondary">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-save"></i> Create Bill
+                            <span class="loading-spinner" style="display: none;"></span>
+                        </button>
+                    </div>
+                <!-- Hidden fields to sync with script.js expected IDs -->
+<input type="hidden" id="discount" name="discount" value="0">
+<input type="hidden" id="grandTotal" name="grandTotal" value="0">
+<input type="hidden" id="serviceCost" name="serviceCost" value="0">
+</form>
+            </div>
+        </main>
+    </div>
+    <!-- Scripts -->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
